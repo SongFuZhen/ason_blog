@@ -11,6 +11,7 @@ export const categories: Record<string, CategoryMeta> = {
   products: { name: '产品' },
   ai: { name: 'AI' },
   tech: { name: '技术' },
+  experience: { name: '经验' },
   competition: { name: '比赛' },
   cats: { name: '猫咪' },
   life: { name: '生活' },
