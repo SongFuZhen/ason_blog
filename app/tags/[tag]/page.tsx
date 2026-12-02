@@ -9,6 +9,15 @@ import tagData from 'app/tag-data.json'
 
 const POSTS_PER_PAGE = 5
 
+/** 静态导出（output: 'export'）要求动态路由在构建期枚举出全部参数 */
+export async function generateStaticParams() {
+  const tagSet = new Set<string>()
+  for (const post of allBlogs) {
+    for (const t of post.tags || []) tagSet.add(tagKey(t))
+  }
+  return [...tagSet].map((tag) => ({ tag }))
+}
+
 export async function generateMetadata(props: {
   params: Promise<{ tag: string }>
 }): Promise<Metadata> {

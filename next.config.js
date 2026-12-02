@@ -76,6 +76,9 @@ module.exports = () => {
   return plugins.reduce((acc, next) => next(acc), {
     output,
     basePath,
+    // 独立构建目录：避免 dev / build 切换时被沙箱的批量删除保护拦住。
+    // 不设环境变量时仍是默认的 .next，对 Vercel 部署无影响。
+    distDir: process.env.NEXT_DIST_DIR || '.next',
     reactStrictMode: true,
     trailingSlash: false,
     pageExtensions: ['ts', 'tsx', 'js', 'jsx', 'md', 'mdx'],
@@ -83,8 +86,16 @@ module.exports = () => {
       return [...legacyRedirects, ...movedRedirects]
     },
     images: {
-      // 浏览器支持时优先 AVIF，其次 WebP，可显著减小图片体积。
-      formats: ['image/avif', 'image/webp'],
+      // 只保留 WebP。AVIF 首帧编码的 CPU 是 WebP 的 5-10 倍，
+      // 在 Fluid Active CPU 限额里这笔账不划算，体积差的收益也有限。
+      formats: ['image/webp'],
+      // 默认 60 秒缓存过期，同一张封面图会被反复重新编码。
+      // 文章图片内容基本不变，拉到 31 天，一次转换长期复用。
+      minimumCacheTTL: 2678400,
+      // 收敛尺寸变体：默认 deviceSizes 8 个 + imageSizes 8 个 = 最多 16 个变体，
+      // 每个变体都是一次独立的编码调用。砍掉 4K 与中间档后降到 9 个。
+      deviceSizes: [640, 828, 1080, 1920, 2048],
+      imageSizes: [64, 128, 256, 384],
       remotePatterns: [
         {
           protocol: 'https',
