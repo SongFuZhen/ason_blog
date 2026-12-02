@@ -2,9 +2,6 @@ import 'css/tailwind.css'
 import 'remark-github-blockquote-alert/alert.css'
 
 import { Suspense } from 'react'
-import Script from 'next/script'
-import { Analytics } from '@/components/analytics/Analytics'
-import { SpeedInsights } from '@vercel/speed-insights/next'
 import { SearchDialogController } from '@/components/search/SearchDialogController'
 import type { SearchConfig } from '@/components/search/SearchDialog'
 import Header from '@/components/Header'
@@ -60,7 +57,6 @@ export const metadata: Metadata = {
     google: 'ENWkPav6SpNVqYhLgratSPLTQFhHYXlRSlSUbnOHn6s',
     other: {
       'msvalidate.01': 'BBA93819F2F865003D80FFBC20FD4392',
-      'google-adsense-account': 'ca-pub-1857431419637010',
     },
   },
 }
@@ -110,31 +106,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       />
       <link rel="preconnect" href="https://picsum.photos" crossOrigin="anonymous" />
       <link rel="dns-prefetch" href="https://giscus.app" />
-      <link rel="dns-prefetch" href="https://analytics.umami.is" />
-      <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com" />
       <link rel="alternate" type="application/rss+xml" href={`${basePath}/feed.xml`} />
       <body className="bg-white text-black antialiased dark:bg-gray-950 dark:text-white">
         <ThemeProviders>
-          <Analytics />
-          <SpeedInsights />
-          {/* AdSense 自动广告：仅加载脚本，广告位由 Google 自动插入 */}
-          <Script
-            id="adsbygoogle"
-            async
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${
-              siteMetadata.verification.other?.['google-adsense-account'] ?? ''
-            }`}
-            crossOrigin="anonymous"
-            strategy="lazyOnload"
-          />
-          {/* Cloudflare Web Analytics */}
-          <Script
-            id="cloudflare-web-analytics"
-            type="module"
-            src="https://static.cloudflareinsights.com/beacon.min.js"
-            data-cf-beacon={JSON.stringify({ token: '04000ba9db054013a748735fe3a8071d' })}
-            strategy="lazyOnload"
-          />
           <SectionContainer>
             <Suspense fallback={null}>
               <ProgressBar />

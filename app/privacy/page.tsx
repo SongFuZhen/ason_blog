@@ -6,10 +6,10 @@ import siteMetadata from '@/data/siteMetadata'
 export const metadata = genPageMetadata({
   title: '隐私政策',
   description:
-    '本站的隐私政策，说明我们如何收集、使用与保护您的数据，以及第三方广告（Google AdSense）相关 cookie 的使用与退出方式。',
+    '本站的隐私政策，说明我们如何收集、使用与保护您的数据，以及 cookie 与第三方服务的使用情况。',
 })
 
-const LAST_UPDATED = '2026-08-18'
+const LAST_UPDATED = '2026-12-02'
 
 export default function Page() {
   return (
@@ -54,48 +54,10 @@ export default function Page() {
             您可以在浏览器的设置中管理或清除 cookie；部分功能可能因禁用 cookie 而受限。
           </p>
 
-          <h2>第三方广告（Google AdSense）</h2>
+          <h2>第三方广告与统计</h2>
           <p>
-            本网站使用 Google AdSense 展示广告。Google 及其合作伙伴会使用 cookie（包括名为 DART 的
-            cookie） 根据您此前访问本网站或其他网站的情况向您投放广告。这些 cookie
-            用于让广告与您更相关、 限制同一条广告的展示次数，并帮助衡量广告效果。
-          </p>
-          <p>您可以通过以下方式选择退出个性化广告：</p>
-          <ul>
-            <li>
-              Google 广告设置：
-              <Link
-                href="https://www.google.com/settings/ads"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                https://www.google.com/settings/ads
-              </Link>
-            </li>
-            <li>
-              Google 广告与内容网络隐私政策：
-              <Link
-                href="https://policies.google.com/technologies/ads"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                https://policies.google.com/technologies/ads
-              </Link>
-            </li>
-            <li>
-              第三方广告 cookie 退出（About Ads）：
-              <Link
-                href="https://www.aboutads.info/choices"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                https://www.aboutads.info/choices
-              </Link>
-            </li>
-          </ul>
-          <p>
-            选择退出后，您仍会看到广告，但广告的相关性与个性化程度会降低。除 Google AdSense 外，
-            本网站目前不嵌入其他广告网络。
+            本网站不投放任何广告，也不嵌入第三方统计或追踪脚本。页面中的图片与评论分别由 图床和
+            Giscus（基于 GitHub Discussions）提供，不涉及广告投放。
           </p>
 
           <h2>您的权利</h2>
