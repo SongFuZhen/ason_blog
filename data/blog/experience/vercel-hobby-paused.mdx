@@ -28,7 +28,7 @@ Fluid Active CPU 那一栏写着 `4h 6m / 4h`，超了 6 分钟。
 
 > A paused Hobby team doesn't resume on its own when that period ends. When your Hobby team is set to paused, it remains in this state indefinitely unless you take action.
 
-三十天只是最早可以处理的时间点，到期之后账号仍然停在 paused，要么提工单，要么转 Pro。
+30 天只是最早可以处理的时间点，到期之后账号仍然停在 paused，要么提工单，要么转 Pro。
 
 社区里有人 rolling 30 天的用量早就回落了，面板也显示到期，账号还是 paused。
 
@@ -40,7 +40,7 @@ Fluid Active CPU 那一栏写着 `4h 6m / 4h`，超了 6 分钟。
 
 我在 `tools.ason.top` 上挂了一批站点状态探测，每轮对着 14 个站点发 HEAD 请求，看起来就像「一直在 ping」。
 
-翻代码算了一遍：`probeSite()` 成功结果缓存 10 分钟，失败 2 分钟重试，一天最多约 2016 次请求。HEAD 请求命中 Vercel 的 CDN 边缘节点，不进 Function，不计 Fluid Active CPU。就算每次都进 Function，跟 14400 CPU 秒也差两个数量级。
+翻代码算了一遍：`probeSite()` 成功结果缓存 10 分钟，失败两分钟重试，一天最多约 2016 次请求。HEAD 请求命中 Vercel 的 CDN 边缘节点，不进 Function，不计 Fluid Active CPU。就算每次都进 Function，跟 14400 CPU 秒也差两个数量级。
 
 第二个怀疑对象更接近「在跑东西」这个直觉。
 
@@ -49,8 +49,8 @@ Fluid Active CPU 那一栏写着 `4h 6m / 4h`，超了 6 分钟。
 实测单次 713 ms，一天 28800 次：
 
 ```text
-spawn powershell     713 ms/次
-每天            28800 次/天
+spawn powershell  713 ms/次
+每天              28800 次/天
 墙钟时间          5.7 小时/天
 磁盘写入          6.2 GB/天
 ```
@@ -59,13 +59,13 @@ spawn powershell     713 ms/次
 
 但这个数字再难看，也只是本机的账，跟 Vercel 一分钱关系都没有。
 
-两个怀疑对象都不是原因，白白花了两轮排查。
+两个怀疑对象都不是原因，白花了两轮排查。
 
 ## 配额是按 team 算的
 
 Vercel 的用量单位是 team，不是项目。
 
-也就是说 13 个项目共用同一份 4 小时，不是各给 4 小时——这也是为什么单看哪一个站都不算离谱，加起来就爆了。
+也就是说 13 个项目共用同一份四小时，不是各给四小时——这也是为什么单看哪一个站都不算离谱，加起来就爆了。
 
 用量页按项目拉了一遍：
 
@@ -135,13 +135,6 @@ images: {
 
 变体总数 16 → 9，配合 31 天缓存。
 
-有几个项目没动，因为改了也没用：
-
-- `jia_ai` 一个 `next/image` 都没有
-- `heart_trace` 是 Flutter
-- `dialect-voice` 是 Node + 小程序
-- `yum_ahead` 本地找不到目录
-
 `site-tools-web` 那 47 分钟大概率来自 PDF 和图片处理接口，属于真实功能，配置改不动，只能改成浏览器端处理或者接受成本。
 
 改完就撞上了第二个问题：**部署被冻结，这些配置推不上去。**
@@ -163,8 +156,6 @@ images: {
 
 导出跑通：357 个 HTML 页面、2544 个文件、62.7 MB。
 
-那是后路。当晚要先让站能访问。
-
 ## one-time boost
 
 翻 Vercel 的社区公告时，看到一句关键的话：
@@ -173,16 +164,16 @@ images: {
 
 Hobby 超限被停，官方留了一次性提额的通道。不是通融，是政策。
 
-入口是 `https://vercel.com/help`，不是社区帖子，也不是 appeals 表单。社区公告里写得很清楚，账号访问问题只有 support specialist 能处理，帖子下面留言只会被当 spam。
+入口是 https://vercel.com/help，不是社区帖子，也不是 appeals 表单。社区公告里写得很清楚，账号访问问题只有 support specialist 能处理，帖子下面留言只会被当 spam。
+
+![Vercel Support 页面：Vercel Agent 对话框里已经填好申请 one-time boost 的正文](/static/blog/image-20261202223004822.png)
 
 进去之后：
 
-1. 选 plan → Hobby
-2. 问题类别选 Account / Usage
-3. 接入的是 AI support agent，对话式，不是表单
-4. 第一句就写 `one-time boost`
+1. 选 Vercel
+2. 下拉框选择自己的项目 Team
 
-那段提交的正文大致是这样，关键是末尾的可验证数字：
+提交的正文大致是这样，关键是末尾的可验证数字，可以让 AI 分析完毕后生成：
 
 ```text
 My Hobby team was paused on Dec 1 for exceeding Fluid Active CPU (4h 6m / 4h).
@@ -214,18 +205,20 @@ agent 会先兜圈子问 plan、问邮箱、给文档链接。坚持把 `one-tim
 
 接下来要做的反而是最普通的一步：把改好的配置推上去。冻结期间代码只能躺在本地，恢复后立刻部署，否则等 30 天过完还是原地踏步。
 
-部署后的第一个 1–2 天 CPU 可能不降反升——`deviceSizes` 变了，浏览器会重新请求一批新尺寸的图，所有变体重新生成一遍。要等这波过去才看得清趋势。
+部署后的头一两天 CPU 可能不降反升——`deviceSizes` 变了，浏览器会重新请求一批新尺寸的图，所有变体重新生成一遍。要等这波过去才看得清趋势。
 
 ## 记下来的几条
 
-**配额是按 team 计的。** 单看每个项目都不算多，加起来就超了。项目多的账号，用量页要按 All Projects 看，不能按项目看。
+这一轮下来，能带走的就五条。
 
-**免费额度的默认值不是免费的设计。** `next/image` 的默认值是为效果调的，不是为 Function 计费调的。AVIF、60 秒 TTL、16 个变体，三个默认值叠起来很贵。
+1. **配额是按 team 计的。** 单看每个项目都不算多，加起来就超了。项目多的账号，用量页要按 All Projects 看，不能按项目看。
 
-**改配置前先量一次。** 本地 sharp 跑的基准和线上的编码器同源，比例可以直接引用，比改完盯着面板猜要靠谱。
+2. **免费额度的默认值，不是免费的设计。** `next/image` 的默认值是为效果调的，不是为 Function 计费调的。AVIF、60 秒 TTL、16 个变体，三个默认值叠起来很贵。
 
-**paused 不会自己解除。** 面板上的倒计时容易读错，那只是最早可以处理的日期。
+3. **改配置前先量一次。** 本地 sharp 跑的基准和线上的编码器同源，比例可以直接引用，比改完盯着面板猜要靠谱。
 
-**免费版面子里有 official 的口子。** `one-time boost` 是写进支持脚本的关键词，比绕圈子描述问题有效得多。
+4. **paused 不会自己解除。** 面板上的倒计时容易读错，那只是最早可以处理的日期，不是恢复时间。
+
+5. **免费版的规则里，留了一道 official 的口子。** `one-time boost` 是写进支持脚本的关键词，比绕圈子描述问题有效得多。
 
 那个每 3 秒全扫一遍进程的 workbench 还没改。纯本机负担，跟 Vercel 无关，但一天 6 GB 的磁盘写入，也该找个时间收一收。
